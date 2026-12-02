@@ -104,7 +104,7 @@ You should see `list_workspaces` and `get_credits` tool calls and a real answer.
 ## What the tools do
 
 The server exposes 24 tools in five groups. A Workspace holds durable files with
-saved revisions, a main conversation, and run history. An agent runs in a Workspace
+saved revisions, and conversations with their own run histories. An agent runs in a Workspace
 with a shell and the Workspace files under `/workspace`.
 
 - **Workspaces and account**: `list_workspaces` (the Workspaces you own, with state,
