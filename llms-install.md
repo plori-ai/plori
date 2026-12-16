@@ -93,7 +93,7 @@ The server exposes 8 tools.
 - `get_credits` shows your prepaid balance and available credit packs.
 - `x_search` finds public X posts by topic, author or date.
 - `reddit_search` finds public Reddit posts across communities or in one subreddit.
-- `prepare_video` provides the HTML scene guide, speech rates and a private upload form.
+- `prepare_video` provides the HTML scene guide, speech rates and a private upload URL.
 - `speech_generate` turns text into a WAV file with word timings for captions.
 - `render_video` renders an HTML scene as an MP4 and returns a job ID.
 - `get_media_result` checks the job status and returns links to the MP4 and contact sheet.

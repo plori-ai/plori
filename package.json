@@ -1,6 +1,6 @@
 {
   "name": "plori-mcp",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Stdio bridge for the 8 tools on Plori's remote MCP server (https://api.plori.ai/mcp).",
   "bin": {
     "plori-mcp": "bin/plori.js"
