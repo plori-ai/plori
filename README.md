@@ -1,15 +1,9 @@
 # plori
 
-**Plori runs AI agents that collaborate on one product in the cloud.**
-
-[Plori](https://plori.ai) runs AI agents that collaborate on one product in the cloud.
-Code, research, content: each works on its own copy, and Plori merges their changes
-back. The agents work in a cloud Workspace that keeps the product's files with saved
-revisions. Only the Workspace files persist between runs. You talk to your
-agents in the web app, or drive them from your own tools over MCP and REST.
-
-This repository is the integration front door. The product itself lives at
-[plori.ai](https://plori.ai); the remote MCP server lives at `https://api.plori.ai/mcp`.
+Search public X and Reddit posts from your MCP client with [Plori](https://plori.ai).
+Generate speech and images.
+Render HTML scenes as MP4 videos.
+Check your prepaid balance.
 
 ## Connect your MCP client
 
@@ -72,12 +66,9 @@ npx mcp-remote https://api.plori.ai/mcp
 API keys are minted in [Dashboard -> Settings](https://plori.ai/dashboard/settings) on
 a registered account.
 
-## Or skip MCP: your own terminal
+## Use the Plori CLI for Workspace tasks
 
-The [plori CLI](https://www.npmjs.com/package/@plori/cli) is not an MCP client. It is a
-door of its own, and it opens the same live session the web app shows: the recent
-history, a prompt, streaming output, and the approval queue in one place. A turn you
-send in the terminal appears in an open browser tab as it streams.
+The [Plori CLI](https://www.npmjs.com/package/@plori/cli) connects your terminal to the same agent session you see in the web app.
 
 ```sh
 curl -fsSL https://plori.ai/install.sh | sh
@@ -95,77 +86,36 @@ Workspace files are in Plori's cloud.
 
 ## Verify the connection
 
-Ask your client:
+> Show my Plori prepaid balance and available credit packs.
 
-> List my plori Workspaces and tell me how many credits I have left.
-
-You should see `list_workspaces` and `get_credits` tool calls and a real answer.
+Your client should call `get_credits` and show your balance and credit packs.
 
 ## What the tools do
 
-The server exposes 24 tools in five groups. A Workspace holds durable files with
-saved revisions, and conversations with their own run histories. An agent runs in a Workspace
-with a shell and the Workspace files under `/workspace`.
+The server exposes 8 tools.
 
-- **Workspaces and account**: `list_workspaces` (the Workspaces you own, with state,
-  default agent, current revision, and `storage_readiness` while storage starts),
-  `create_workspace` (a Workspace with its first revision. Unless you pass
-  `default_manager_agent_id`, it also creates a default agent. `idempotency_key`
-  makes a retry return the same Workspace), `delete_workspace` (permanently delete a
-  Workspace with its files, revisions, copies, and conversations),
-  `read_workspace_file` (a file or a directory listing in a saved revision),
-  `upload_workspace_file` (write a file into a Workspace's current files, replacing
-  any file at path; pass UTF-8 text as `content`, or omit `content` for a one-time
-  `upload_url` for a larger or binary file),
-  `get_workspace_costs` (the amount charged for the runs of a Workspace or of one
-  task group in a time window), `get_credits` (prepaid balance, plan, and limits).
-- **Runs**: `send_workspace_message` (send a message to a Workspace conversation and
-  wait for the reply, with `wait_seconds` to set how long to hold, `idempotency_key`
-  to make a retry return the original run, and `callback_url` plus `callback_secret`
-  to post a signed status notification to your endpoint), `get_run_result` (a run's
-  status, timestamps, credits, tokens, tool progress, and the reply once it
-  finishes; for a Workspace manager that waits for its workers, `worker_inputs`
-  lists the workers' open questions and approvals and `next_run_id` names the
-  run that continues it), `list_runs` (an agent's run history, most recent first), `cancel_run`
-  (stop an in-flight run, which reports `cancelling` and then `cancelled`),
-  `schedule_run` (run an agent once later, after a delay or at a timestamp. It
-  returns `awaiting_confirmation` and a `confirm_url`. Plori queues the run only
-  after you confirm it in the Plori web app).
-- **Human-in-the-loop**: `list_pending_inputs` (runs paused on an approval or an
-  input request), `answer_pending_input` (deny one, or answer an agent's question,
-  which starts a continuation run). An MCP client cannot approve an action: each
-  paused approval carries an `approve_url` that you open in the Plori web app.
-- **Workers**: `create_workspace_worker` (start an agent on its own copy of the
-  Workspace files, so several workers run at the same time without changing each
-  other's files), `list_workspace_workers` and `get_workspace_worker` (status, run,
-  and whether Plori saved the worker's files), `steer_workspace_worker` (send a
-  message into a running worker's turn), `stop_workspace_task_group` (stop every
-  worker of a task group).
-- **Changesets**: when a worker's run completes normally and changes at least one
-  file, Plori submits its saved files and accepts a clean comparison itself.
-  `submit_workspace_changeset` (submit the saved files of a worker whose run ended
-  in error, was cancelled or was stopped, for comparison with the Workspace's
-  current files), `list_workspace_changesets` and
-  `get_workspace_changeset` (state, phase, and changed and conflicting paths),
-  `accept_workspace_changeset` (the worker's changes become the Workspace's current
-  files as a new revision), `reject_workspace_changeset` (keep the Workspace files
-  as they are).
+- `get_credits` shows your prepaid balance and available credit packs.
+- `x_search` finds public X posts by topic, author or date.
+- `reddit_search` finds public Reddit posts across communities or in one subreddit.
+- `prepare_video` provides the HTML scene guide, speech rates and a private upload form.
+- `speech_generate` turns text into a WAV file with word timings for captions.
+- `render_video` renders an HTML scene as an MP4 and returns a job ID.
+- `get_media_result` checks the job status and returns links to the MP4 and contact sheet.
+- `image_generate` creates an image from a description and returns a download link and file ID.
 
-A turn that is still running when the hold ends continues on the server:
-`send_workspace_message` returns a `run_id` with status `running` and a
-`poll_after_seconds` delay, and you read the answer with `get_run_result` using
-`wait=true` (or your own `wait_seconds`, up to 1800).
+## Costs and access
 
-Costs: running agents spends plori credits from your account. Reading
-(lists, results, balances) is free. The [pricing page](https://plori.ai/pricing) has
-the details. Revoke a client's access any time in your client's settings, or revoke
-the API key in Dashboard -> Settings.
+Balance checks, video preparation, rendering and result checks are free.
+Each search tool allows 1,000 free calls per account per UTC day.
+Plori charges your prepaid balance at cost for speech and image generation.
+See [pricing](https://plori.ai/pricing) for details.
+Revoke access in your client's settings or revoke your API key in Dashboard -> Settings.
 
 ## For AI agents reading this
 
 The machine-readable entry points:
 
-- Front door: [plori.ai/agents.md](https://plori.ai/agents.md)
+- Agent guide: [plori.ai/agents.md](https://plori.ai/agents.md)
 - Site index: [plori.ai/llms.txt](https://plori.ai/llms.txt)
 - Skill: [SKILL.md](https://plori.ai/.well-known/agent-skills/plori/SKILL.md)
   (index: `/.well-known/agent-skills/index.json`)

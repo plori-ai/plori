@@ -82,18 +82,29 @@ For headless machines, mint an API key at https://plori.ai/dashboard/settings
 
 ## Verify
 
-Send the prompt: "List my plori Workspaces and tell me how many credits I have left."
-Expect `list_workspaces` and `get_credits` tool calls to succeed. A fresh account has no
-Workspaces yet; an empty list is a correct result.
+> Show my Plori prepaid balance and available credit packs.
+
+Expect `get_credits` to return the prepaid balance and available credit packs.
+
+## Tools
+
+The server exposes 8 tools.
+
+- `get_credits` shows your prepaid balance and available credit packs.
+- `x_search` finds public X posts by topic, author or date.
+- `reddit_search` finds public Reddit posts across communities or in one subreddit.
+- `prepare_video` provides the HTML scene guide, speech rates and a private upload form.
+- `speech_generate` turns text into a WAV file with word timings for captions.
+- `render_video` renders an HTML scene as an MP4 and returns a job ID.
+- `get_media_result` checks the job status and returns links to the MP4 and contact sheet.
+- `image_generate` creates an image from a description and returns a download link and file ID.
+
+Balance checks, video preparation, rendering and result checks are free.
+Each search tool allows 1,000 free calls per account per UTC day.
+Plori charges your prepaid balance at cost for speech and image generation.
 
 ## Notes for the installer
 
-- Do not attempt `npm install`, `pip install`, or a git clone; there is nothing local.
-- The server exposes 24 tools (Workspaces, runs, human-in-the-loop, scheduling, workers,
-  changesets, and account reads). Running agents spends the user's plori credits;
-  read-only tools are free.
-- `upload_workspace_file` writes a file into a Workspace's current files, replacing
-  any file at path. Pass UTF-8 text as `content`, or omit `content` for a one-time
-  `upload_url` for a larger or binary file.
+- Configure the hosted endpoint without installing a package or cloning a repository.
 - Full connect guide: https://plori.ai/mcp (also serves Markdown with `Accept:
   text/markdown` or at https://plori.ai/mcp.md)
