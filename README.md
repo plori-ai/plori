@@ -106,7 +106,8 @@ The server exposes 8 tools.
 ## Costs and access
 
 Balance checks, video preparation, rendering and result checks are free.
-Each search tool allows 1,000 free calls per account per UTC day.
+The first 20 X posts per account per UTC day are free, then each post returned
+costs $0.005. Reddit search allows 1,000 free calls per account per UTC day.
 Plori charges your prepaid balance at cost for speech and image generation.
 See [pricing](https://plori.ai/pricing) for details.
 Revoke access in your client's settings or revoke your API key in Dashboard -> Settings.
